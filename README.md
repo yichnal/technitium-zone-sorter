@@ -10,4 +10,7 @@ There are different methods to supply the data : copy-paste, drag and drop or fi
 
 When saving the filename will be zone-name.zone.
 
+All the processing is done locally in yor browser.
+Source on [github](https://github.com/yichnal/technitium-zone-sorter).
+
 (c) Copyleft Stéphane Tsacas - Yichnal.fr - 2026
