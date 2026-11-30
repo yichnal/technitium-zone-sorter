@@ -1,6 +1,6 @@
 [Technitium](https://ibm.com) makes it difficult to edit a zone file because it's unsorted.
 
-This script will allow you to :
+This script will show a page and allow you to :
 * Sort the zone file by host name
 * Sort the zone file by IP
 * Edit directly the file (before saving)
@@ -8,6 +8,6 @@ This script will allow you to :
 
 There are different methods to supply the data : copy-paste, drag and drop or file upload.
 
-Whe saving the filename will be zone-name.zone.
+When saving the filename will be zone-name.zone.
 
 (c) Copyleft Stéphane Tsacas - Yichnal.fr - 2026
