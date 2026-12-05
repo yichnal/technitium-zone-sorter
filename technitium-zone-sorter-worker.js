@@ -1,4 +1,4 @@
-// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.10.0
+// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.10.1
 export default {
   async fetch(request) {
     if (request.method !== "GET") {
@@ -90,7 +90,7 @@ bar                   3600      IN  A             192.168.0.2
 alias-bar             3600      IN  CNAME         bar</textarea>
   <p class="drop-hint">You can also drag and drop a .zone file directly onto the text area, or <a id="try-demo" href="#demo">try demo data</a>.</p>
   <p class="help" id="help">Choosing either sort button sorts the contents immediately. The sort runs locally in your browser; the zone file is not sent to any server. Use COPY to copy the zone or SAVE to download a .zone file named after $ORIGIN. REVERSE ZONE generates IPv4 (in-addr.arpa) or IPv6 (ip6.arpa) reverse zones using PREFIX.</p>
-  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.10.0</footer>
+  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.10.1</footer>
 </main>
 <script>
 (() => {
@@ -100,12 +100,16 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     '@                     14400     IN  NS            ns1',
     '@                     14400     IN  NS            ns2',
     'host-01               3600      IN  A             192.168.0.1',
+    'host-01               3600      IN  AAAA          fd00:db8:0::1',
     'web-01                3600      IN  CNAME         host-01',
     'www                   3600      IN  CNAME         web-01',
     'host-02               3600      IN  A             192.168.0.2',
+    'host-02               3600      IN  AAAA          fd00:db8:0::2',
     'host-03               3600      IN  A             192.168.0.3',
     'db-01                 3600      IN  A             192.168.0.4',
+    'db-01                 3600      IN  AAAA          fd00:db8:0::4',
     'cache-01              3600      IN  A             192.168.0.5',
+    'cache-01              3600      IN  AAAA          fd00:db8:0::5',
     'mail-01               3600      IN  A             192.168.0.6',
     'vpn-01                3600      IN  A             192.168.0.7',
     'gw-14                 3600      IN  A             192.168.0.14',
@@ -366,9 +370,8 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   function detectIssues(text) {
     const lines = text.replace(/\\r\\n?/g, '\\n').split('\\n');
     let origin = '';
-    const ipOwners = new Map(); // ip -> list of owners
-    const ownerTypes = new Map(); // owner -> set of record types
-    const cnameOwners = new Set();
+    const ipOwners = new Map();
+    const ownerTypes = new Map();
     const cnameTargets = new Map();
     const issues = [];
 
@@ -405,7 +408,6 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       ownerTypes.get(owner).add(rtype);
 
       if (rtype === 'CNAME') {
-        cnameOwners.add(owner);
         cnameTargets.set(owner, canonicalName(rdata, origin));
       }
 
@@ -718,12 +720,18 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       return;
     }
 
-    if (hasV4 && hasV6) {
-      status.textContent = 'Mixed IPv4 (A) and IPv6 (AAAA) records found: keep only A or only AAAA records for single reverse zone generation. Original content kept.';
-      return;
+    const rawPrefixNum = parsePrefixVal(prefixInput.value, 128);
+    let chosenFamily = null;
+    if (hasV4 && !hasV6) {
+      chosenFamily = 4;
+    } else if (!hasV4 && hasV6) {
+      chosenFamily = 6;
+    } else {
+      // Dual-stack zone: pick IPv6 if prefix > 32, otherwise IPv4
+      chosenFamily = (rawPrefixNum !== null && rawPrefixNum > 32) ? 6 : 4;
     }
 
-    if (hasV6) {
+    if (chosenFamily === 6) {
       const prefixLen6 = parsePrefixVal(prefixInput.value, 128);
       if (prefixLen6 === null) {
         status.textContent = 'Invalid IPv6 prefix: enter a value from /1 to /128. Original content kept.';
@@ -757,7 +765,8 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       inReverseView = true;
       textarea.value = out6.join('\\n');
       exampleCleared = true;
-      status.textContent = 'Generated IPv6 reverse zone ' + reverseOrigin6 + ' (' + sorted6.length + ' PTR record(s)). Click REVERSE ZONE again to return to forward zone.';
+      const note6 = hasV4 ? ' (IPv4 A records ignored for IPv6 reverse zone)' : '';
+      status.textContent = 'Generated IPv6 reverse zone ' + reverseOrigin6 + ' (' + sorted6.length + ' PTR record(s))' + note6 + '. Click REVERSE ZONE again to return to forward zone.';
       return;
     }
 
@@ -797,6 +806,8 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     textarea.value = out.join('\\n');
     exampleCleared = true;
 
+    const note4 = hasV6 ? '\\nNote: IPv6 AAAA records were not included in this IPv4 reverse zone.' : '';
+
     if (spec.rfc2317) {
       const nsDel = parsed.nsList.map(ns => {
         const nsTarget = ns.rdata.join(' ').endsWith('.') ? ns.rdata.join(' ') : ns.rdata.join(' ') + '.';
@@ -805,9 +816,9 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       });
       let msg = 'Generated RFC 2317 zone ' + spec.reverseOrigin + '. Parent zone ' + spec.parentZone + ' delegation required:\\n' + nsDel.join('\\n');
       if (cnames.length) msg += '\\nCNAME records for ' + spec.parentZone + ':\\n' + cnames.join('\\n');
-      status.textContent = msg;
+      status.textContent = msg + note4;
     } else {
-      status.textContent = 'Generated reverse zone ' + spec.reverseOrigin + ' (' + sorted.length + ' PTR record(s)). Click REVERSE ZONE again to return to forward zone.';
+      status.textContent = 'Generated reverse zone ' + spec.reverseOrigin + ' (' + sorted.length + ' PTR record(s)). Click REVERSE ZONE again to return to forward zone.' + note4;
     }
   }
 
