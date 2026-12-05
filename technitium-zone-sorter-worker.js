@@ -1,4 +1,4 @@
-// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.3.0
+// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.5.0
 export default {
   async fetch(request) {
     if (request.method !== "GET") {
@@ -85,7 +85,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   <p class="drop-hint">You can also drag and drop a .zone file directly onto the text area.</p>
   <p class="help" id="help">Choosing either sort button sorts the contents immediately. The sort runs locally in your browser; the zone file is not sent to any server. Use SAVE to download the current contents as a .zone file named after the zone in $ORIGIN. REVERSE ZONE generates a reverse DNS zone from IPv4 A records using PREFIX.</p>
   <div id="status" role="status" aria-live="polite"></div>
-  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - 2026 - v1.3.0</footer>
+  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.5.0</footer>
 </main>
 <script>
 (() => {
@@ -187,10 +187,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   }
 
   function sortZone(input, mode) {
-    const lines = input.replace(/
-?/g, '
-').split('
-');
+    const lines = input.replace(/\r\n?/g, '\n').split('\n');
     const header = [];
     const addressRecords = [];
     const cnameRecords = [];
@@ -273,8 +270,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
 
     unresolved.sort((a, b) => compareText(a.owner, b.owner));
     sortedHosts.push(...unresolved.map(record => record.line));
-    return [...header, ...sortedHosts].join('
-');
+    return [...header, ...sortedHosts].join('\n');
   }
 
   function parsePrefixVal(raw) {
@@ -300,10 +296,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   }
 
   function inferPrefixFromText(text) {
-    const lines = text.replace(/
-?/g, '
-').split('
-');
+    const lines = text.replace(/\r\n?/g, '\n').split('\n');
     const aOctets = [];
     for (const line of lines) {
       const clean = line.split(';', 1)[0].trim();
@@ -338,10 +331,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   }
 
   function parseForwardForReverse(inputText) {
-    const lines = inputText.replace(/
-?/g, '
-').split('
-');
+    const lines = inputText.replace(/\r\n?/g, '\n').split('\n');
     let origin = '';
     let defaultTtl = 3600;
     let lastOwner = '@';
@@ -370,7 +360,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
 
       if (trimmed.startsWith('$')) continue;
 
-      const startsWs = /^[ 	]/.test(noComment);
+      const startsWs = /^[ \t]/.test(noComment);
       const tokens = trimmed.split(/\s+/);
       const owner = startsWs ? lastOwner : tokens[0];
       if (!startsWs) lastOwner = owner;
@@ -537,8 +527,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       }
     }
 
-    textarea.value = out.join('
-');
+    textarea.value = out.join('\n');
     exampleCleared = true;
 
     if (spec.rfc2317) {
@@ -547,13 +536,8 @@ alias-bar             3600      IN  CNAME         bar</textarea>
         const nsTtl = ns.ttl || parsed.defaultTtl || 3600;
         return spec.childLabel.padEnd(22, ' ') + nsTtl + '     IN  NS            ' + nsTarget;
       });
-      let msg = 'Generated RFC 2317 zone ' + spec.reverseOrigin + '. Parent zone ' + spec.parentZone + ' delegation required:
-' + nsDel.join('
-');
-      if (cnames.length) msg += '
-CNAME records for ' + spec.parentZone + ':
-' + cnames.join('
-');
+      let msg = 'Generated RFC 2317 zone ' + spec.reverseOrigin + '. Parent zone ' + spec.parentZone + ' delegation required:\n' + nsDel.join('\n');
+      if (cnames.length) msg += '\nCNAME records for ' + spec.parentZone + ':\n' + cnames.join('\n');
       status.textContent = msg;
     } else {
       status.textContent = 'Generated reverse zone ' + spec.reverseOrigin + ' (' + sorted.length + ' PTR record(s)).';
