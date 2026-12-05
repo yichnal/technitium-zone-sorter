@@ -1,4 +1,4 @@
-// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.9.0
+// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.9.1
 export default {
   async fetch(request) {
     if (request.method !== "GET") {
@@ -87,7 +87,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   <p class="drop-hint">You can also drag and drop a .zone file directly onto the text area, or <a id="try-demo" href="#demo">try demo data</a>.</p>
   <p class="help" id="help">Choosing either sort button sorts the contents immediately. The sort runs locally in your browser; the zone file is not sent to any server. Use SAVE to download the current contents as a .zone file named after the zone in $ORIGIN. REVERSE ZONE generates a reverse DNS zone from IPv4 A records using PREFIX.</p>
   <div id="status" role="status" aria-live="polite"></div>
-  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.9.0</footer>
+  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.9.1</footer>
 </main>
 <script>
 (() => {
@@ -108,7 +108,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     'gw-14                 3600      IN  A             192.168.0.14',
     'router                3600      IN  CNAME         gw-14',
     'fw-15                 3600      IN  A             192.168.0.15'
-  ].join('\n');
+  ].join('\\n');
 
   const textarea = document.getElementById('zone');
   const nameButton = document.getElementById('by-name');
@@ -139,7 +139,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   function parseRecord(line, origin) {
     const withoutComment = line.split(';', 1)[0].trim();
     if (!withoutComment) return null;
-    const fields = withoutComment.split(/\s+/);
+    const fields = withoutComment.split(/\\s+/);
     if (fields.length < 3) return null;
     const owner = canonicalName(fields[0], origin);
     let typeIndex = -1;
@@ -168,7 +168,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     if (parts.length !== 4) return null;
     let result = 0n;
     for (const part of parts) {
-      if (!/^(0|[1-9]\d{0,2})$/.test(part)) return null;
+      if (!/^(0|[1-9]\\d{0,2})$/.test(part)) return null;
       const n = Number(part);
       if (n > 255) return null;
       result = (result << 8n) | BigInt(n);
@@ -220,7 +220,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
 
   function extractPtrIpKey(owner, origin) {
     const full = canonicalName(owner, origin);
-    const match = full.match(/^(\d+(?:\.\d+){0,3})\.in-addr\.arpa$/);
+    const match = full.match(/^(\\d+(?:\\.\\d+){0,3})\\.in-addr\\.arpa$/);
     if (!match) return null;
     const labels = match[1].split('.').map(Number);
     const octets = [...labels].reverse();
@@ -240,11 +240,11 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       return compareText(a.owner, b.owner) || compareText(a.target, b.target) || compareText(a.line, b.line);
     });
     const sortedCname = [...cnameRecords].sort((a, b) => compareText(a.owner, b.owner) || compareText(a.line, b.line));
-    return [...header, ...sortedPtr.map(r => r.line), ...sortedCname.map(r => r.line)].join('\n');
+    return [...header, ...sortedPtr.map(r => r.line), ...sortedCname.map(r => r.line)].join('\\n');
   }
 
   function sortZone(input, mode) {
-    const lines = input.replace(/\r\n?/g, '\n').split('\n');
+    const lines = input.replace(/\\r\\n?/g, '\\n').split('\\n');
     const header = [];
     const addressRecords = [];
     const cnameRecords = [];
@@ -252,7 +252,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     let origin = '';
 
     for (const line of lines) {
-      const directive = line.match(/^\s*\$ORIGIN\s+(\S+)/i);
+      const directive = line.match(/^\\s*\\$ORIGIN\\s+(\\S+)/i);
       if (directive) {
         const value = directive[1].toLowerCase();
         origin = value.endsWith('.') ? value.slice(0, -1) : value;
@@ -334,12 +334,12 @@ alias-bar             3600      IN  CNAME         bar</textarea>
 
     unresolved.sort((a, b) => compareText(a.owner, b.owner));
     sortedHosts.push(...unresolved.map(record => record.line));
-    return [...header, ...sortedHosts].join('\n');
+    return [...header, ...sortedHosts].join('\\n');
   }
 
   function parsePrefixVal(raw) {
     if (typeof raw !== 'string') return null;
-    const m = raw.trim().match(/^\/?(\d{1,2})$/);
+    const m = raw.trim().match(/^\\/?(\\d{1,2})$/);
     if (!m) return null;
     const n = Number(m[1]);
     if (!Number.isInteger(n) || n < 1 || n > 32) return null;
@@ -351,7 +351,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     if (parts.length !== 4) return null;
     const nums = [];
     for (const p of parts) {
-      if (!/^(0|[1-9]\d{0,2})$/.test(p)) return null;
+      if (!/^(0|[1-9]\\d{0,2})$/.test(p)) return null;
       const v = Number(p);
       if (!Number.isInteger(v) || v < 0 || v > 255) return null;
       nums.push(v);
@@ -360,12 +360,12 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   }
 
   function inferPrefixFromText(text) {
-    const lines = text.replace(/\r\n?/g, '\n').split('\n');
+    const lines = text.replace(/\\r\\n?/g, '\\n').split('\\n');
     const aOctets = [];
     for (const line of lines) {
       const clean = line.split(';', 1)[0].trim();
       if (!clean || clean.startsWith('$')) continue;
-      const tokens = clean.split(/\s+/);
+      const tokens = clean.split(/\\s+/);
       for (let i = 1; i < Math.min(tokens.length - 1, 6); i++) {
         if (tokens[i].toUpperCase() === 'A') {
           const octs = parseIpv4Parts(tokens[i + 1]);
@@ -395,7 +395,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   }
 
   function parseForwardForReverse(inputText) {
-    const lines = inputText.replace(/\r\n?/g, '\n').split('\n');
+    const lines = inputText.replace(/\\r\\n?/g, '\\n').split('\\n');
     let origin = '';
     let defaultTtl = 3600;
     let lastOwner = '@';
@@ -408,7 +408,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       const trimmed = noComment.trim();
       if (!trimmed) continue;
 
-      const origMatch = trimmed.match(/^\$ORIGIN\s+(\S+)/i);
+      const origMatch = trimmed.match(/^\\$ORIGIN\\s+(\\S+)/i);
       if (origMatch) {
         const val = origMatch[1].trim();
         origin = val.endsWith('.') ? val : val + '.';
@@ -416,7 +416,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
         continue;
       }
 
-      const ttlMatch = trimmed.match(/^\$TTL\s+(\d+)/i);
+      const ttlMatch = trimmed.match(/^\\$TTL\\s+(\\d+)/i);
       if (ttlMatch) {
         defaultTtl = Number(ttlMatch[1]);
         continue;
@@ -424,8 +424,8 @@ alias-bar             3600      IN  CNAME         bar</textarea>
 
       if (trimmed.startsWith('$')) continue;
 
-      const startsWs = /^[ \t]/.test(noComment);
-      const tokens = trimmed.split(/\s+/);
+      const startsWs = /^[ \\t]/.test(noComment);
+      const tokens = trimmed.split(/\\s+/);
       const owner = startsWs ? lastOwner : tokens[0];
       if (!startsWs) lastOwner = owner;
       const rest = startsWs ? tokens : tokens.slice(1);
@@ -433,7 +433,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
 
       let idx = 0;
       let ttl = defaultTtl;
-      if (/^\d+$/.test(rest[idx])) {
+      if (/^\\d+$/.test(rest[idx])) {
         ttl = Number(rest[idx]);
         idx++;
       }
@@ -602,7 +602,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
 
     savedForwardZone = rawText;
     inReverseView = true;
-    textarea.value = out.join('\n');
+    textarea.value = out.join('\\n');
     exampleCleared = true;
 
     if (spec.rfc2317) {
@@ -611,8 +611,8 @@ alias-bar             3600      IN  CNAME         bar</textarea>
         const nsTtl = ns.ttl || parsed.defaultTtl || 3600;
         return spec.childLabel.padEnd(22, ' ') + nsTtl + '     IN  NS            ' + nsTarget;
       });
-      let msg = 'Generated RFC 2317 zone ' + spec.reverseOrigin + '. Parent zone ' + spec.parentZone + ' delegation required:\n' + nsDel.join('\n');
-      if (cnames.length) msg += '\nCNAME records for ' + spec.parentZone + ':\n' + cnames.join('\n');
+      let msg = 'Generated RFC 2317 zone ' + spec.reverseOrigin + '. Parent zone ' + spec.parentZone + ' delegation required:\\n' + nsDel.join('\\n');
+      if (cnames.length) msg += '\\nCNAME records for ' + spec.parentZone + ':\\n' + cnames.join('\\n');
       status.textContent = msg;
     } else {
       status.textContent = 'Generated reverse zone ' + spec.reverseOrigin + ' (' + sorted.length + ' PTR record(s)). Click REVERSE ZONE again to return to forward zone.';
@@ -651,13 +651,13 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   }
 
   function saveZone() {
-    const match = textarea.value.match(/^\s*\$ORIGIN\s+(\S+)/im);
+    const match = textarea.value.match(/^\\s*\\$ORIGIN\\s+(\\S+)/im);
     if (!match) {
       status.textContent = 'Cannot save: no $ORIGIN directive was found.';
       return;
     }
 
-    const origin = match[1].replace(/\.$/, '');
+    const origin = match[1].replace(/\\.$/, '');
     if (!origin || !/^[a-z0-9._-]+$/i.test(origin)) {
       status.textContent = 'Cannot save: the $ORIGIN value cannot be used as a filename.';
       return;
