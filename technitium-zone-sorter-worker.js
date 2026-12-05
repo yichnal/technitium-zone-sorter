@@ -1,4 +1,4 @@
-// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.6.0
+// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.5.0
 export default {
   async fetch(request) {
     if (request.method !== "GET") {
@@ -43,8 +43,6 @@ const PAGE = `<!doctype html>
   #reverse-prefix { width: 58px; height: 32px; padding: 4px 6px; border: 1px solid #93c5fd; border-radius: 5px; background: #fff; color: #0f172a; font: 700 .85rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; text-align: center; }
   #file-input { display: none; }
   .drop-hint { margin: 8px 0 0; color: #3e4a59; font-size: .9rem; }
-  .drop-hint a { color: #174a78; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
-  .drop-hint a:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
   textarea.drag-over { outline: 4px solid #087e78; outline-offset: 2px; border-color: #087e78; }
   button:hover { filter: brightness(1.1); border-color: rgba(15,23,42,.35); box-shadow: 0 2px 6px rgba(15,23,42,.16); }
   #reverse-zone:hover { filter: brightness(1.08); box-shadow: none; }
@@ -84,30 +82,13 @@ alias-foo             3600      IN  CNAME         foo
 alias-foo-2           3600      IN  CNAME         alias-foo
 bar                   3600      IN  A             192.168.0.2
 alias-bar             3600      IN  CNAME         bar</textarea>
-  <p class="drop-hint">You can also drag and drop a .zone file directly onto the text area, or <a id="try-demo" href="#demo">try demo data</a>.</p>
+  <p class="drop-hint">You can also drag and drop a .zone file directly onto the text area.</p>
   <p class="help" id="help">Choosing either sort button sorts the contents immediately. The sort runs locally in your browser; the zone file is not sent to any server. Use SAVE to download the current contents as a .zone file named after the zone in $ORIGIN. REVERSE ZONE generates a reverse DNS zone from IPv4 A records using PREFIX.</p>
   <div id="status" role="status" aria-live="polite"></div>
-  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.6.0</footer>
+  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.5.0</footer>
 </main>
 <script>
 (() => {
-  const DEMO_ZONE = `$ORIGIN example.
-@                     900       IN  SOA           dns-server hostadmin 2026120501 900 300 604800 900
-@                     14400     IN  NS            ns1
-@                     14400     IN  NS            ns2
-host-01               3600      IN  A             192.168.0.1
-web-01                3600      IN  CNAME         host-01
-www                   3600      IN  CNAME         web-01
-host-02               3600      IN  A             192.168.0.2
-host-03               3600      IN  A             192.168.0.3
-db-01                 3600      IN  A             192.168.0.4
-cache-01              3600      IN  A             192.168.0.5
-mail-01               3600      IN  A             192.168.0.6
-vpn-01                3600      IN  A             192.168.0.7
-gw-14                 3600      IN  A             192.168.0.14
-router                3600      IN  CNAME         gw-14
-fw-15                 3600      IN  A             192.168.0.15`;
-
   const textarea = document.getElementById('zone');
   const nameButton = document.getElementById('by-name');
   const ipButton = document.getElementById('by-ip');
@@ -116,7 +97,6 @@ fw-15                 3600      IN  A             192.168.0.15`;
   const fileInput = document.getElementById('file-input');
   const prefixInput = document.getElementById('reverse-prefix');
   const reverseZoneButton = document.getElementById('reverse-zone');
-  const tryDemoLink = document.getElementById('try-demo');
   const status = document.getElementById('status');
   let exampleCleared = false;
 
@@ -577,14 +557,6 @@ fw-15                 3600      IN  A             192.168.0.15`;
     }
   }
 
-  function loadDemoZone(event) {
-    if (event) event.preventDefault();
-    textarea.value = DEMO_ZONE;
-    exampleCleared = true;
-    syncSuggestedPrefix();
-    status.textContent = 'Loaded demo zone data.';
-  }
-
   function run(mode) {
     const original = textarea.value;
     textarea.value = sortZone(original, mode);
@@ -626,9 +598,6 @@ fw-15                 3600      IN  A             192.168.0.15`;
     }
   });
 
-  if (tryDemoLink) {
-    tryDemoLink.addEventListener('click', loadDemoZone);
-  }
   textarea.addEventListener('change', syncSuggestedPrefix);
   reverseZoneButton.addEventListener('click', runReverseZone);
   nameButton.addEventListener('click', () => run('name'));
