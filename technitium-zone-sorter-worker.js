@@ -1,4 +1,4 @@
-// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.10.1
+// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.10.2
 export default {
   async fetch(request) {
     if (request.method !== "GET") {
@@ -90,7 +90,7 @@ bar                   3600      IN  A             192.168.0.2
 alias-bar             3600      IN  CNAME         bar</textarea>
   <p class="drop-hint">You can also drag and drop a .zone file directly onto the text area, or <a id="try-demo" href="#demo">try demo data</a>.</p>
   <p class="help" id="help">Choosing either sort button sorts the contents immediately. The sort runs locally in your browser; the zone file is not sent to any server. Use COPY to copy the zone or SAVE to download a .zone file named after $ORIGIN. REVERSE ZONE generates IPv4 (in-addr.arpa) or IPv6 (ip6.arpa) reverse zones using PREFIX.</p>
-  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.10.1</footer>
+  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.10.2</footer>
 </main>
 <script>
 (() => {
@@ -489,7 +489,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   }
 
   function uint32ToOctets(val) {
-    const u = Number(val & 0xffffffffn) >>> 0;
+    const u = Number(BigInt(val) & 0xffffffffn) >>> 0;
     return [(u >>> 24) & 255, (u >>> 16) & 255, (u >>> 8) & 255, u & 255];
   }
 
