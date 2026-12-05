@@ -1,4 +1,4 @@
-// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.9.2
+// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.10.0
 export default {
   async fetch(request) {
     if (request.method !== "GET") {
@@ -31,17 +31,20 @@ const PAGE = `<!doctype html>
   .label { display: block; font-weight: 750; margin: 0 0 9px; }
   .label a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .label a:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
-  button { min-height: 38px; min-width: 112px; padding: 7px 14px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 7px; color: #fff; font-size: .875rem; font-weight: 700; letter-spacing: .03em; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.12); transition: filter .14s ease, border-color .14s ease, box-shadow .14s ease; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 10px; }
+  button { min-height: 38px; min-width: 104px; padding: 7px 14px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 7px; color: #fff; font-size: .875rem; font-weight: 700; letter-spacing: .03em; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.12); transition: filter .14s ease, border-color .14s ease, box-shadow .14s ease; }
   #by-name { background: linear-gradient(180deg, #21965d 0%, #187447 100%); }
   #by-ip { background: linear-gradient(180deg, #cc5500 0%, #a84300 100%); }
+  #copy { background: linear-gradient(180deg, #0f766e 0%, #115e59 100%); }
   #save { background: linear-gradient(180deg, #8b56c9 0%, #7041a6 100%); }
   #upload { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); color: #17202b; border-color: #94a3b8; }
   .reverse-capsule { display: inline-flex; align-items: center; min-height: 38px; padding: 2px; border: 1.5px solid #93c5fd; border-radius: 8px; background: #eff6ff; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
   #reverse-zone { min-height: 34px; min-width: auto; padding: 6px 13px; border: none; border-radius: 6px; background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); color: #fff; font-size: .875rem; font-weight: 700; box-shadow: none; }
   .prefix-tag { padding: 0 7px 0 9px; font-size: .75rem; font-weight: 800; letter-spacing: .04em; color: #1e3a8a; user-select: none; }
-  #reverse-prefix { width: 58px; height: 32px; padding: 4px 6px; border: 1px solid #93c5fd; border-radius: 5px; background: #fff; color: #0f172a; font: 700 .85rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; text-align: center; }
+  #reverse-prefix { width: 64px; height: 32px; padding: 4px 6px; border: 1px solid #93c5fd; border-radius: 5px; background: #fff; color: #0f172a; font: 700 .85rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; text-align: center; }
   #file-input { display: none; }
+  #status { min-height: 1.5em; margin: 0 0 12px; padding: 8px 12px; border-radius: 7px; background: #e9eef5; color: #17202b; font-weight: 650; white-space: pre-line; }
+  #status:empty { display: none; }
   .drop-hint { margin: 8px 0 0; color: #3e4a59; font-size: .9rem; }
   .drop-hint a { color: #174a78; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
   .drop-hint a:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
@@ -51,7 +54,6 @@ const PAGE = `<!doctype html>
   button:focus-visible, #reverse-prefix:focus-visible, textarea:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
   textarea { display: block; width: 100%; min-height: 58vh; resize: vertical; padding: 16px; border: 2px solid #687586; border-radius: 8px; background: #fff; color: #111827; font: 14px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 8; }
   .help { margin: 10px 0 0; color: #3e4a59; font-size: .92rem; }
-  #status { min-height: 1.5em; margin-top: 10px; font-weight: 650; }
   .footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #c5ccd5; color: #3e4a59; font-size: .9rem; }
   .footer a { color: #174a78; font-weight: 700; }
   .footer a:focus-visible { outline: 3px solid #f0b429; outline-offset: 3px; }
@@ -66,6 +68,7 @@ const PAGE = `<!doctype html>
   <div class="actions" role="group" aria-label="Sort and file actions">
     <button id="by-name" type="button" aria-pressed="true">BY NAME</button>
     <button id="by-ip" type="button" aria-pressed="false">BY IP</button>
+    <button id="copy" type="button">COPY</button>
     <button id="save" type="button">SAVE</button>
     <button id="upload" type="button">UPLOAD</button>
     <span class="reverse-capsule">
@@ -75,6 +78,7 @@ const PAGE = `<!doctype html>
     </span>
     <input id="file-input" type="file" accept=".zone,.txt,text/plain">
   </div>
+  <div id="status" role="status" aria-live="polite"></div>
   <textarea id="zone" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="help status">$ORIGIN example.com.
 @                     900       IN  SOA           dns-server hostadmin 2026113001 900 300 604800 900
 @                     14400     IN  NS            ns1
@@ -85,9 +89,8 @@ alias-foo-2           3600      IN  CNAME         alias-foo
 bar                   3600      IN  A             192.168.0.2
 alias-bar             3600      IN  CNAME         bar</textarea>
   <p class="drop-hint">You can also drag and drop a .zone file directly onto the text area, or <a id="try-demo" href="#demo">try demo data</a>.</p>
-  <p class="help" id="help">Choosing either sort button sorts the contents immediately. The sort runs locally in your browser; the zone file is not sent to any server. Use SAVE to download the current contents as a .zone file named after the zone in $ORIGIN. REVERSE ZONE generates a reverse DNS zone from IPv4 A records using PREFIX.</p>
-  <div id="status" role="status" aria-live="polite"></div>
-  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.9.2</footer>
+  <p class="help" id="help">Choosing either sort button sorts the contents immediately. The sort runs locally in your browser; the zone file is not sent to any server. Use COPY to copy the zone or SAVE to download a .zone file named after $ORIGIN. REVERSE ZONE generates IPv4 (in-addr.arpa) or IPv6 (ip6.arpa) reverse zones using PREFIX.</p>
+  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.10.0</footer>
 </main>
 <script>
 (() => {
@@ -113,6 +116,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   const textarea = document.getElementById('zone');
   const nameButton = document.getElementById('by-name');
   const ipButton = document.getElementById('by-ip');
+  const copyButton = document.getElementById('copy');
   const saveButton = document.getElementById('save');
   const uploadButton = document.getElementById('upload');
   const fileInput = document.getElementById('file-input');
@@ -158,7 +162,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     if (type === 'PTR') {
       return { type, owner, target: canonicalName(data, origin), line };
     }
-    if (type === 'A' && !ipv4ToBigInt(data)) return null;
+    if (type === 'A' && ipv4ToBigInt(data) === null) return null;
     if (type === 'AAAA' && ipv6ToBigInt(data) === null) return null;
     return { type, owner, address: data, line };
   }
@@ -205,6 +209,11 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     return groups.reduce((acc, group) => (acc << 16n) | BigInt(parseInt(group, 16)), 0n);
   }
 
+  function bigIntToNibbles(ip128) {
+    const hex = ip128.toString(16).padStart(32, '0');
+    return hex.split('');
+  }
+
   function compareText(a, b) {
     return a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
   }
@@ -220,12 +229,21 @@ alias-bar             3600      IN  CNAME         bar</textarea>
 
   function extractPtrIpKey(owner, origin) {
     const full = canonicalName(owner, origin);
-    const match = full.match(/^(\\d+(?:\\.\\d+){0,3})\\.in-addr\\.arpa$/);
-    if (!match) return null;
-    const labels = match[1].split('.').map(Number);
-    const octets = [...labels].reverse();
-    while (octets.length < 4) octets.push(0);
-    return octetsToUint32(octets);
+    const v4Match = full.match(/^(\\d+(?:\\.\\d+){0,3})\\.in-addr\\.arpa$/);
+    if (v4Match) {
+      const labels = v4Match[1].split('.').map(Number);
+      const octets = [...labels].reverse();
+      while (octets.length < 4) octets.push(0);
+      return { family: 4, value: octetsToBigInt(octets) };
+    }
+    const v6Match = full.match(/^([0-9a-f](?:\\.[0-9a-f]){0,31})\\.ip6\\.arpa$/i);
+    if (v6Match) {
+      const nibblesReversed = v6Match[1].toLowerCase().split('.');
+      const nibbles = [...nibblesReversed].reverse();
+      while (nibbles.length < 32) nibbles.push('0');
+      return { family: 6, value: BigInt('0x' + nibbles.join('')) };
+    }
+    return null;
   }
 
   function sortReverseZone(lines, header, ptrRecords, cnameRecords, origin, mode) {
@@ -234,9 +252,12 @@ alias-bar             3600      IN  CNAME         bar</textarea>
         const byFqdn = compareText(a.target, b.target);
         return byFqdn || compareText(a.owner, b.owner) || compareText(a.line, b.line);
       }
-      const ipA = extractPtrIpKey(a.owner, origin);
-      const ipB = extractPtrIpKey(b.owner, origin);
-      if (ipA !== null && ipB !== null && ipA !== ipB) return ipA - ipB;
+      const keyA = extractPtrIpKey(a.owner, origin);
+      const keyB = extractPtrIpKey(b.owner, origin);
+      if (keyA && keyB) {
+        if (keyA.family !== keyB.family) return keyA.family - keyB.family;
+        if (keyA.value !== keyB.value) return keyA.value < keyB.value ? -1 : 1;
+      }
       return compareText(a.owner, b.owner) || compareText(a.target, b.target) || compareText(a.line, b.line);
     });
     const sortedCname = [...cnameRecords].sort((a, b) => compareText(a.owner, b.owner) || compareText(a.line, b.line));
@@ -273,6 +294,15 @@ alias-bar             3600      IN  CNAME         bar</textarea>
 
     if (ptrRecords.length && !addressRecords.length) {
       return sortReverseZone(lines, header, ptrRecords, cnameRecords, origin, mode);
+    }
+
+    if (mode === 'name') {
+      const allRecords = [
+        ...addressRecords,
+        ...cnameRecords,
+        ...ptrRecords
+      ].sort((a, b) => compareText(a.owner, b.owner) || compareText(a.line, b.line));
+      return [...header, ...allRecords.map(record => record.line)].join('\\n');
     }
 
     const byOwner = new Map();
@@ -313,25 +343,12 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     }
 
     const roots = [...byOwner.keys()];
-    if (mode === 'name') {
-      roots.sort(compareText);
-    } else {
-      roots.sort((a, b) => {
-        const firstA = byOwner.get(a)[0];
-        const firstB = byOwner.get(b)[0];
-        const result = compareAddressRecords(firstA, firstB);
-        return result || compareText(a, b);
-      });
-    }
-
-    if (mode === 'name') {
-      const allRecords = [
-        ...addressRecords,
-        ...cnameRecords,
-        ...ptrRecords
-      ].sort((a, b) => compareText(a.owner, b.owner) || compareText(a.line, b.line));
-      return [...header, ...allRecords.map(record => record.line)].join('\\n');
-    }
+    roots.sort((a, b) => {
+      const firstA = byOwner.get(a)[0];
+      const firstB = byOwner.get(b)[0];
+      const result = compareAddressRecords(firstA, firstB);
+      return result || compareText(a, b);
+    });
 
     const sortedHosts = [];
     for (const root of roots) {
@@ -346,12 +363,109 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     return [...header, ...sortedHosts].join('\\n');
   }
 
-  function parsePrefixVal(raw) {
+  function detectIssues(text) {
+    const lines = text.replace(/\\r\\n?/g, '\\n').split('\\n');
+    let origin = '';
+    const ipOwners = new Map(); // ip -> list of owners
+    const ownerTypes = new Map(); // owner -> set of record types
+    const cnameOwners = new Set();
+    const cnameTargets = new Map();
+    const issues = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const lineNum = i + 1;
+      const rawNoComment = lines[i].split(';', 1)[0];
+      const trimmed = rawNoComment.trim();
+      if (!trimmed) continue;
+
+      const origMatch = trimmed.match(/^\\$ORIGIN\\s+(\\S+)/i);
+      if (origMatch) {
+        const val = origMatch[1].toLowerCase();
+        origin = val.endsWith('.') ? val.slice(0, -1) : val;
+        continue;
+      }
+      if (trimmed.startsWith('$')) continue;
+
+      const fields = trimmed.split(/\\s+/);
+      if (fields.length < 3) continue;
+      const owner = canonicalName(fields[0], origin);
+      let typeIndex = -1;
+      for (let j = 1; j < Math.min(fields.length, 5); j++) {
+        const up = fields[j].toUpperCase();
+        if (['A', 'AAAA', 'CNAME', 'PTR', 'NS', 'MX', 'TXT', 'SRV'].includes(up)) {
+          typeIndex = j;
+          break;
+        }
+      }
+      if (typeIndex < 0 || !fields[typeIndex + 1]) continue;
+      const rtype = fields[typeIndex].toUpperCase();
+      const rdata = fields[typeIndex + 1];
+
+      if (!ownerTypes.has(owner)) ownerTypes.set(owner, new Set());
+      ownerTypes.get(owner).add(rtype);
+
+      if (rtype === 'CNAME') {
+        cnameOwners.add(owner);
+        cnameTargets.set(owner, canonicalName(rdata, origin));
+      }
+
+      if (rtype === 'A' || rtype === 'AAAA') {
+        const normIp = rtype === 'A'
+          ? (ipv4ToBigInt(rdata) !== null ? ipv4ToBigInt(rdata).toString() : null)
+          : (ipv6ToBigInt(rdata) !== null ? ipv6ToBigInt(rdata).toString(16) : null);
+        if (normIp) {
+          if (!ipOwners.has(normIp)) ipOwners.set(normIp, []);
+          ipOwners.get(normIp).push({ owner, rdata, lineNum });
+        }
+      }
+    }
+
+    for (const [owner, types] of ownerTypes.entries()) {
+      if (types.has('CNAME') && types.size > 1) {
+        issues.push('Conflict: ' + owner + ' has CNAME alongside ' + [...types].filter(t => t !== 'CNAME').join(', ') + '.');
+      }
+    }
+
+    for (const [owner, target] of cnameTargets.entries()) {
+      if (target === owner) {
+        issues.push('Self-loop: CNAME ' + owner + ' points to itself.');
+      } else if (cnameTargets.has(target)) {
+        const visited = new Set([owner, target]);
+        let cur = cnameTargets.get(target);
+        while (cur) {
+          if (cur === owner) {
+            issues.push('CNAME loop detected involving ' + owner + '.');
+            break;
+          }
+          if (visited.has(cur)) break;
+          visited.add(cur);
+          cur = cnameTargets.get(cur);
+        }
+      }
+    }
+
+    for (const entries of ipOwners.values()) {
+      if (entries.length > 1) {
+        const summary = entries.map(e => e.owner + ' (line ' + e.lineNum + ')').join(', ');
+        issues.push('Duplicate IP ' + entries[0].rdata + ' used by: ' + summary + '.');
+      }
+    }
+
+    return issues;
+  }
+
+  function appendIssuesToStatus(baseMsg, text) {
+    const issues = detectIssues(text);
+    if (!issues.length) return baseMsg;
+    return baseMsg + '\\nIssues (' + issues.length + '):\\n- ' + issues.join('\\n- ');
+  }
+
+  function parsePrefixVal(raw, maxBits = 32) {
     if (typeof raw !== 'string') return null;
-    const m = raw.trim().match(/^\\/?(\\d{1,2})$/);
+    const m = raw.trim().match(/^\\/?(\\d{1,3})$/);
     if (!m) return null;
     const n = Number(m[1]);
-    if (!Number.isInteger(n) || n < 1 || n > 32) return null;
+    if (!Number.isInteger(n) || n < 1 || n > maxBits) return null;
     return n;
   }
 
@@ -368,21 +482,38 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     return nums;
   }
 
+  function octetsToBigInt(octs) {
+    return (BigInt(octs[0]) << 24n) | (BigInt(octs[1]) << 16n) | (BigInt(octs[2]) << 8n) | BigInt(octs[3]);
+  }
+
+  function uint32ToOctets(val) {
+    const u = Number(val & 0xffffffffn) >>> 0;
+    return [(u >>> 24) & 255, (u >>> 16) & 255, (u >>> 8) & 255, u & 255];
+  }
+
   function inferPrefixFromText(text) {
     const lines = text.replace(/\\r\\n?/g, '\\n').split('\\n');
     const aOctets = [];
+    const aaaaList = [];
     for (const line of lines) {
       const clean = line.split(';', 1)[0].trim();
       if (!clean || clean.startsWith('$')) continue;
       const tokens = clean.split(/\\s+/);
       for (let i = 1; i < Math.min(tokens.length - 1, 6); i++) {
-        if (tokens[i].toUpperCase() === 'A') {
+        const up = tokens[i].toUpperCase();
+        if (up === 'A') {
           const octs = parseIpv4Parts(tokens[i + 1]);
           if (octs) aOctets.push(octs);
           break;
         }
+        if (up === 'AAAA') {
+          const v6 = ipv6ToBigInt(tokens[i + 1]);
+          if (v6 !== null) aaaaList.push(v6);
+          break;
+        }
       }
     }
+    if (!aOctets.length && aaaaList.length) return '/64';
     if (!aOctets.length) return '/24';
     if (aOctets.every(o => o[0] === 10)) return '/8';
     if (aOctets.every(o => o[0] === 172 && o[1] >= 16 && o[1] <= 31)) return '/16';
@@ -394,15 +525,6 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     prefixInput.value = inferPrefixFromText(textarea.value);
   }
 
-  function octetsToUint32(octs) {
-    return (((octs[0] * 16777216) + (octs[1] << 16) + (octs[2] << 8) + octs[3]) >>> 0);
-  }
-
-  function uint32ToOctets(val) {
-    const u = val >>> 0;
-    return [(u >>> 24) & 255, (u >>> 16) & 255, (u >>> 8) & 255, u & 255];
-  }
-
   function parseForwardForReverse(inputText) {
     const lines = inputText.replace(/\\r\\n?/g, '\\n').split('\\n');
     let origin = '';
@@ -411,6 +533,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     let soa = null;
     const nsList = [];
     const aList = [];
+    const aaaaList = [];
 
     for (const rawLine of lines) {
       const noComment = rawLine.split(';', 1)[0];
@@ -455,6 +578,11 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       const rdata = rest.slice(idx + 1);
       if (!rdata.length) continue;
 
+      let fqdn;
+      if (owner === '@') fqdn = origin || '@.';
+      else if (owner.endsWith('.')) fqdn = owner;
+      else fqdn = origin ? owner + '.' + origin : owner + '.';
+
       if (rtype === 'SOA' && !soa) {
         soa = { ttl, rdata };
       } else if (rtype === 'NS') {
@@ -464,25 +592,30 @@ alias-bar             3600      IN  CNAME         bar</textarea>
         if (!octs) {
           return { error: 'Invalid IPv4 address in A record for ' + owner + '. Original content kept.' };
         }
-        let fqdn;
-        if (owner === '@') fqdn = origin || '@.';
-        else if (owner.endsWith('.')) fqdn = owner;
-        else fqdn = origin ? owner + '.' + origin : owner + '.';
-
         aList.push({
           fqdn,
           ttl,
           octets: octs,
-          ipUint32: octetsToUint32(octs)
+          ipBigInt: octetsToBigInt(octs)
+        });
+      } else if (rtype === 'AAAA') {
+        const v6 = ipv6ToBigInt(rdata[0]);
+        if (v6 === null) {
+          return { error: 'Invalid IPv6 address in AAAA record for ' + owner + '. Original content kept.' };
+        }
+        aaaaList.push({
+          fqdn,
+          ttl,
+          ipBigInt: v6
         });
       }
     }
 
-    return { origin, defaultTtl, soa, nsList, aList };
+    return { origin, defaultTtl, soa, nsList, aList, aaaaList };
   }
 
-  function makeReverseSpec(netUint32, prefixLen) {
-    const netOcts = uint32ToOctets(netUint32);
+  function makeReverseSpecV4(net32, prefixLen) {
+    const netOcts = uint32ToOctets(net32);
     if (prefixLen % 8 === 0) {
       const count = prefixLen / 8;
       return {
@@ -493,8 +626,8 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     }
 
     const blockSize = 2 ** (32 - prefixLen);
-    const startOcts = uint32ToOctets(netUint32 >>> 0);
-    const endOcts = uint32ToOctets(((netUint32 + blockSize - 1) >>> 0));
+    const startOcts = uint32ToOctets(BigInt(net32));
+    const endOcts = uint32ToOctets(BigInt(net32) + BigInt(blockSize - 1));
     const parentCount = Math.floor(prefixLen / 8);
     const parentZone = parentCount > 0
       ? netOcts.slice(0, parentCount).reverse().join('.') + '.in-addr.arpa.'
@@ -513,8 +646,8 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     };
   }
 
-  function ptrOwner(ipUint32, spec) {
-    const octs = uint32ToOctets(ipUint32);
+  function ptrOwnerV4(ip32, spec) {
+    const octs = uint32ToOctets(ip32);
     if (!spec.rfc2317) {
       const hostParts = octs.slice(spec.prefixLen / 8).reverse();
       return hostParts.length ? hostParts.join('.') : '@';
@@ -525,61 +658,11 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     return [...octs].reverse().join('.') + '.in-addr.arpa.';
   }
 
-  function runReverseZone() {
-    if (inReverseView && savedForwardZone !== null) {
-      textarea.value = savedForwardZone;
-      inReverseView = false;
-      savedForwardZone = null;
-      syncSuggestedPrefix();
-      status.textContent = 'Restored original forward zone.';
-      return;
-    }
-
-    const rawText = textarea.value;
-    if (!rawText || !rawText.trim()) {
-      status.textContent = 'Zone is empty. Original content kept.';
-      return;
-    }
-
-    const prefixLen = parsePrefixVal(prefixInput.value);
-    if (prefixLen === null) {
-      status.textContent = 'Invalid prefix: enter a value from /1 to /32. Original content kept.';
-      return;
-    }
-
-    const parsed = parseForwardForReverse(rawText);
-    if (parsed.error) {
-      status.textContent = parsed.error;
-      return;
-    }
-
-    if (!parsed.aList.length) {
-      status.textContent = 'No IPv4 A records found for PTR generation. Original content kept.';
-      return;
-    }
-
-    const mask32 = (0xffffffff << (32 - prefixLen)) >>> 0;
-    const expectedNet = (parsed.aList[0].ipUint32 & mask32) >>> 0;
-    for (const item of parsed.aList) {
-      const itemNet = (item.ipUint32 & mask32) >>> 0;
-      if (itemNet !== expectedNet) {
-        status.textContent = 'IPv4 A records span multiple networks for /' + prefixLen + '. Original content kept.';
-        return;
-      }
-    }
-
-    if (!parsed.nsList.length) {
-      status.textContent = 'No NS records found in forward zone. Original content kept.';
-      return;
-    }
-
-    const spec = makeReverseSpec(expectedNet, prefixLen);
-    const sorted = [...parsed.aList].sort((a, b) => a.ipUint32 - b.ipUint32 || compareText(a.fqdn, b.fqdn));
-
-    const out = ['$ORIGIN ' + spec.reverseOrigin];
-    const primaryNsRaw = parsed.nsList[0].rdata[0] || ('ns1.' + spec.reverseOrigin);
+  function buildZoneHeader(reverseOrigin, parsed) {
+    const out = ['$ORIGIN ' + reverseOrigin];
+    const primaryNsRaw = parsed.nsList[0].rdata[0] || ('ns1.' + reverseOrigin);
     const primaryNs = primaryNsRaw.endsWith('.') ? primaryNsRaw : primaryNsRaw + '.';
-    const hostmaster = 'hostmaster.' + spec.reverseOrigin;
+    const hostmaster = 'hostmaster.' + reverseOrigin;
 
     if (parsed.soa && parsed.soa.rdata.length >= 2) {
       const mname = parsed.soa.rdata[0].endsWith('.') ? parsed.soa.rdata[0] : parsed.soa.rdata[0] + '.';
@@ -597,10 +680,110 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       const nsTtl = ns.ttl || parsed.defaultTtl || 3600;
       out.push('@                     ' + nsTtl + '     IN  NS            ' + nsTarget);
     }
+    return out;
+  }
 
+  function runReverseZone() {
+    if (inReverseView && savedForwardZone !== null) {
+      textarea.value = savedForwardZone;
+      inReverseView = false;
+      savedForwardZone = null;
+      syncSuggestedPrefix();
+      status.textContent = appendIssuesToStatus('Restored original forward zone.', textarea.value);
+      return;
+    }
+
+    const rawText = textarea.value;
+    if (!rawText || !rawText.trim()) {
+      status.textContent = 'Zone is empty. Original content kept.';
+      return;
+    }
+
+    const parsed = parseForwardForReverse(rawText);
+    if (parsed.error) {
+      status.textContent = parsed.error;
+      return;
+    }
+
+    if (!parsed.nsList.length) {
+      status.textContent = 'No NS records found in forward zone. Original content kept.';
+      return;
+    }
+
+    const hasV4 = parsed.aList.length > 0;
+    const hasV6 = parsed.aaaaList.length > 0;
+
+    if (!hasV4 && !hasV6) {
+      status.textContent = 'No A or AAAA records found for PTR generation. Original content kept.';
+      return;
+    }
+
+    if (hasV4 && hasV6) {
+      status.textContent = 'Mixed IPv4 (A) and IPv6 (AAAA) records found: keep only A or only AAAA records for single reverse zone generation. Original content kept.';
+      return;
+    }
+
+    if (hasV6) {
+      const prefixLen6 = parsePrefixVal(prefixInput.value, 128);
+      if (prefixLen6 === null) {
+        status.textContent = 'Invalid IPv6 prefix: enter a value from /1 to /128. Original content kept.';
+        return;
+      }
+      const hostBits = 128 - prefixLen6;
+      const mask128 = ((1n << 128n) - 1n) ^ ((1n << BigInt(hostBits)) - 1n);
+      const expectedNet6 = parsed.aaaaList[0].ipBigInt & mask128;
+      for (const item of parsed.aaaaList) {
+        if ((item.ipBigInt & mask128) !== expectedNet6) {
+          status.textContent = 'IPv6 AAAA records span multiple networks for /' + prefixLen6 + '. Original content kept.';
+          return;
+        }
+      }
+      const nibbleCount = Math.floor(prefixLen6 / 4);
+      const allNibbles = bigIntToNibbles(expectedNet6);
+      const zoneNibbles = allNibbles.slice(0, nibbleCount).reverse();
+      const reverseOrigin6 = zoneNibbles.length ? zoneNibbles.join('.') + '.ip6.arpa.' : 'ip6.arpa.';
+
+      const sorted6 = [...parsed.aaaaList].sort((a, b) => (a.ipBigInt < b.ipBigInt ? -1 : a.ipBigInt > b.ipBigInt ? 1 : compareText(a.fqdn, b.fqdn)));
+      const out6 = buildZoneHeader(reverseOrigin6, parsed);
+      for (const item of sorted6) {
+        const revAll = bigIntToNibbles(item.ipBigInt).reverse();
+        const hostNibbles = revAll.slice(nibbleCount);
+        const owner6 = hostNibbles.length ? hostNibbles.join('.') : '@';
+        const target = item.fqdn.endsWith('.') ? item.fqdn : item.fqdn + '.';
+        out6.push(owner6.padEnd(22, ' ') + item.ttl + '      IN  PTR           ' + target);
+      }
+
+      savedForwardZone = rawText;
+      inReverseView = true;
+      textarea.value = out6.join('\\n');
+      exampleCleared = true;
+      status.textContent = 'Generated IPv6 reverse zone ' + reverseOrigin6 + ' (' + sorted6.length + ' PTR record(s)). Click REVERSE ZONE again to return to forward zone.';
+      return;
+    }
+
+    const prefixLen = parsePrefixVal(prefixInput.value, 32);
+    if (prefixLen === null) {
+      status.textContent = 'Invalid prefix: enter a value from /1 to /32. Original content kept.';
+      return;
+    }
+
+    const mask32 = (0xffffffff << (32 - prefixLen)) >>> 0;
+    const expectedNet = Number(parsed.aList[0].ipBigInt & BigInt(mask32)) >>> 0;
+    for (const item of parsed.aList) {
+      const itemNet = Number(item.ipBigInt & BigInt(mask32)) >>> 0;
+      if (itemNet !== expectedNet) {
+        status.textContent = 'IPv4 A records span multiple networks for /' + prefixLen + '. Original content kept.';
+        return;
+      }
+    }
+
+    const spec = makeReverseSpecV4(expectedNet, prefixLen);
+    const sorted = [...parsed.aList].sort((a, b) => (a.ipBigInt < b.ipBigInt ? -1 : a.ipBigInt > b.ipBigInt ? 1 : compareText(a.fqdn, b.fqdn)));
+
+    const out = buildZoneHeader(spec.reverseOrigin, parsed);
     const cnames = [];
     for (const item of sorted) {
-      const owner = ptrOwner(item.ipUint32, spec);
+      const owner = ptrOwnerV4(Number(item.ipBigInt), spec);
       const target = item.fqdn.endsWith('.') ? item.fqdn : item.fqdn + '.';
       out.push(owner.padEnd(22, ' ') + item.ttl + '      IN  PTR           ' + target);
       if (spec.rfc2317 && prefixLen >= 24) {
@@ -636,7 +819,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       textarea.value = contents;
       exampleCleared = true;
       syncSuggestedPrefix();
-      status.textContent = 'Loaded ' + file.name + '.';
+      status.textContent = appendIssuesToStatus('Loaded ' + file.name + '.', contents);
     } catch (error) {
       status.textContent = 'Cannot read this file.';
     }
@@ -648,15 +831,37 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     textarea.value = DEMO_ZONE;
     exampleCleared = true;
     syncSuggestedPrefix();
-    status.textContent = 'Loaded demo zone data.';
+    status.textContent = appendIssuesToStatus('Loaded demo zone data.', DEMO_ZONE);
   }
 
   function run(mode) {
     const original = textarea.value;
-    textarea.value = sortZone(original, mode);
+    const sorted = sortZone(original, mode);
+    textarea.value = sorted;
     nameButton.setAttribute('aria-pressed', String(mode === 'name'));
     ipButton.setAttribute('aria-pressed', String(mode === 'ip'));
-    status.textContent = mode === 'name' ? 'Sorted by host name.' : 'Sorted by IP address (IPv4 first, then IPv6).';
+    const base = mode === 'name' ? 'Sorted by host name.' : 'Sorted by IP address (IPv4 first, then IPv6).';
+    status.textContent = appendIssuesToStatus(base, sorted);
+  }
+
+  async function copyZone() {
+    const text = textarea.value;
+    if (!text) {
+      status.textContent = 'Nothing to copy: zone is empty.';
+      return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        textarea.focus();
+        textarea.select();
+        document.execCommand('copy');
+      }
+      status.textContent = appendIssuesToStatus('Copied zone to clipboard.', text);
+    } catch (err) {
+      status.textContent = 'Cannot copy to clipboard.';
+    }
   }
 
   function saveZone() {
@@ -681,7 +886,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    status.textContent = 'Downloaded ' + origin + '.zone';
+    status.textContent = appendIssuesToStatus('Downloaded ' + origin + '.zone', textarea.value);
   }
 
   textarea.addEventListener('focus', () => {
@@ -701,10 +906,14 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   if (tryDemoLink) {
     tryDemoLink.addEventListener('click', loadDemoZone);
   }
-  textarea.addEventListener('change', syncSuggestedPrefix);
+  textarea.addEventListener('change', () => {
+    syncSuggestedPrefix();
+    status.textContent = appendIssuesToStatus('Zone updated.', textarea.value);
+  });
   reverseZoneButton.addEventListener('click', runReverseZone);
   nameButton.addEventListener('click', () => run('name'));
   ipButton.addEventListener('click', () => run('ip'));
+  copyButton.addEventListener('click', copyZone);
   saveButton.addEventListener('click', saveZone);
   uploadButton.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', () => {
