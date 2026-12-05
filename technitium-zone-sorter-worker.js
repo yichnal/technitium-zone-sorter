@@ -1,4 +1,4 @@
-// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.10.2
+// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.11.0
 export default {
   async fetch(request) {
     if (request.method !== "GET") {
@@ -20,7 +20,7 @@ const PAGE = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Technitium zone file sorter</title>
+<title>Technitium zone file sorter (ipv4/ipv6 edition)</title>
 <style>
   :root { color-scheme: light; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
   * { box-sizing: border-box; }
@@ -42,8 +42,10 @@ const PAGE = `<!doctype html>
   #reverse-zone { min-height: 34px; min-width: auto; padding: 6px 13px; border: none; border-radius: 6px; background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); color: #fff; font-size: .875rem; font-weight: 700; box-shadow: none; }
   .prefix-tag { padding: 0 7px 0 9px; font-size: .75rem; font-weight: 800; letter-spacing: .04em; color: #1e3a8a; user-select: none; }
   #reverse-prefix { width: 64px; height: 32px; padding: 4px 6px; border: 1px solid #93c5fd; border-radius: 5px; background: #fff; color: #0f172a; font: 700 .85rem/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; text-align: center; }
+  #reverse-family { height: 32px; margin-left: 6px; padding: 2px 6px; border: 1px solid #93c5fd; border-radius: 5px; background: #fff; color: #0f172a; font: 700 .8rem/1.2 system-ui, -apple-system, Segoe UI, sans-serif; cursor: pointer; }
+  #reverse-family:disabled { opacity: .68; background: #e2e8f0; color: #334155; cursor: not-allowed; }
   #file-input { display: none; }
-  #status { min-height: 1.5em; margin: 0 0 12px; padding: 8px 12px; border-radius: 7px; background: #e9eef5; color: #17202b; font-weight: 650; white-space: pre-line; }
+  #status { min-height: 3.1em; max-height: 8.5em; overflow-y: auto; margin: 0 0 12px; padding: 8px 12px; border-radius: 7px; background: #e9eef5; color: #17202b; font-weight: 650; line-height: 1.4; white-space: pre-line; }
   #status:empty { display: none; }
   .drop-hint { margin: 8px 0 0; color: #3e4a59; font-size: .9rem; }
   .drop-hint a { color: #174a78; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
@@ -51,18 +53,18 @@ const PAGE = `<!doctype html>
   textarea.drag-over { outline: 4px solid #087e78; outline-offset: 2px; border-color: #087e78; }
   button:hover { filter: brightness(1.1); border-color: rgba(15,23,42,.35); box-shadow: 0 2px 6px rgba(15,23,42,.16); }
   #reverse-zone:hover { filter: brightness(1.08); box-shadow: none; }
-  button:focus-visible, #reverse-prefix:focus-visible, textarea:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+  button:focus-visible, #reverse-prefix:focus-visible, #reverse-family:focus-visible, textarea:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
   textarea { display: block; width: 100%; min-height: 58vh; resize: vertical; padding: 16px; border: 2px solid #687586; border-radius: 8px; background: #fff; color: #111827; font: 14px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; tab-size: 8; }
   .help { margin: 10px 0 0; color: #3e4a59; font-size: .92rem; }
   .footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #c5ccd5; color: #3e4a59; font-size: .9rem; }
   .footer a { color: #174a78; font-weight: 700; }
   .footer a:focus-visible { outline: 3px solid #f0b429; outline-offset: 3px; }
-  @media (max-width: 480px) { button { flex: 1 1 100%; } .reverse-capsule { width: 100%; justify-content: space-between; } #reverse-zone { flex: 1 1 auto; } textarea { min-height: 62vh; } }
+  @media (max-width: 480px) { button { flex: 1 1 100%; } .reverse-capsule { width: 100%; flex-wrap: wrap; justify-content: space-between; } #reverse-zone { flex: 1 1 auto; } #reverse-family { margin-top: 4px; } textarea { min-height: 62vh; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>Technitium zone file sorter</h1>
+  <h1>Technitium zone file sorter (ipv4/ipv6 edition)</h1>
   <p class="intro">Paste, drag &amp; drop or upload a Technitium zone file, then choose how to sort its host records.</p>
   <label class="label" for="zone">Paste, drag &amp; drop or upload a <a href="https://technitium.com/dns/" target="_blank" rel="noopener noreferrer">Technitium</a> zone file</label>
   <div class="actions" role="group" aria-label="Sort and file actions">
@@ -75,6 +77,10 @@ const PAGE = `<!doctype html>
       <button id="reverse-zone" type="button">REVERSE ZONE</button>
       <label class="prefix-tag" for="reverse-prefix">PREFIX</label>
       <input id="reverse-prefix" type="text" value="/24" inputmode="text" aria-label="PREFIX">
+      <select id="reverse-family" aria-label="Reverse IP family" disabled>
+        <option value="4">IPv4</option>
+        <option value="6">IPv6</option>
+      </select>
     </span>
     <input id="file-input" type="file" accept=".zone,.txt,text/plain">
   </div>
@@ -90,7 +96,7 @@ bar                   3600      IN  A             192.168.0.2
 alias-bar             3600      IN  CNAME         bar</textarea>
   <p class="drop-hint">You can also drag and drop a .zone file directly onto the text area, or <a id="try-demo" href="#demo">try demo data</a>.</p>
   <p class="help" id="help">Choosing either sort button sorts the contents immediately. The sort runs locally in your browser; the zone file is not sent to any server. Use COPY to copy the zone or SAVE to download a .zone file named after $ORIGIN. REVERSE ZONE generates IPv4 (in-addr.arpa) or IPv6 (ip6.arpa) reverse zones using PREFIX.</p>
-  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.10.2</footer>
+  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.11.0</footer>
 </main>
 <script>
 (() => {
@@ -125,12 +131,14 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   const uploadButton = document.getElementById('upload');
   const fileInput = document.getElementById('file-input');
   const prefixInput = document.getElementById('reverse-prefix');
+  const familySelect = document.getElementById('reverse-family');
   const reverseZoneButton = document.getElementById('reverse-zone');
   const tryDemoLink = document.getElementById('try-demo');
   const status = document.getElementById('status');
   let exampleCleared = false;
   let savedForwardZone = null;
   let inReverseView = false;
+  let userEditedPrefix = false;
 
   function clearSavedForward() {
     savedForwardZone = null;
@@ -229,6 +237,15 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     const ipA = familyA === 4 ? ipv4ToBigInt(a.address) : ipv6ToBigInt(a.address);
     const ipB = familyB === 4 ? ipv4ToBigInt(b.address) : ipv6ToBigInt(b.address);
     return ipA < ipB ? -1 : ipA > ipB ? 1 : compareText(a.line, b.line);
+  }
+
+  function octetsToBigInt(octs) {
+    return (BigInt(octs[0]) << 24n) | (BigInt(octs[1]) << 16n) | (BigInt(octs[2]) << 8n) | BigInt(octs[3]);
+  }
+
+  function uint32ToOctets(val) {
+    const u = Number(BigInt(val) & 0xffffffffn) >>> 0;
+    return [(u >>> 24) & 255, (u >>> 16) & 255, (u >>> 8) & 255, u & 255];
   }
 
   function extractPtrIpKey(owner, origin) {
@@ -459,7 +476,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   function appendIssuesToStatus(baseMsg, text) {
     const issues = detectIssues(text);
     if (!issues.length) return baseMsg;
-    return baseMsg + '\\nIssues (' + issues.length + '):\\n- ' + issues.join('\\n- ');
+    return baseMsg + '\\nIssues (' + issues.length + '): ' + issues.join(' | ');
   }
 
   function parsePrefixVal(raw, maxBits = 32) {
@@ -484,16 +501,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     return nums;
   }
 
-  function octetsToBigInt(octs) {
-    return (BigInt(octs[0]) << 24n) | (BigInt(octs[1]) << 16n) | (BigInt(octs[2]) << 8n) | BigInt(octs[3]);
-  }
-
-  function uint32ToOctets(val) {
-    const u = Number(BigInt(val) & 0xffffffffn) >>> 0;
-    return [(u >>> 24) & 255, (u >>> 16) & 255, (u >>> 8) & 255, u & 255];
-  }
-
-  function inferPrefixFromText(text) {
+  function inferPrefixFromText(text, family) {
     const lines = text.replace(/\\r\\n?/g, '\\n').split('\\n');
     const aOctets = [];
     const aaaaList = [];
@@ -515,7 +523,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
         }
       }
     }
-    if (!aOctets.length && aaaaList.length) return '/64';
+    if (family === 6 || (!aOctets.length && aaaaList.length)) return '/64';
     if (!aOctets.length) return '/24';
     if (aOctets.every(o => o[0] === 10)) return '/8';
     if (aOctets.every(o => o[0] === 172 && o[1] >= 16 && o[1] <= 31)) return '/16';
@@ -523,8 +531,28 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     return '/24';
   }
 
-  function syncSuggestedPrefix() {
-    prefixInput.value = inferPrefixFromText(textarea.value);
+  function detectAddressFamilies(text) {
+    const parsed = parseForwardForReverse(text);
+    const hasV4 = parsed.aList.length > 0;
+    const hasV6 = parsed.aaaaList.length > 0;
+    return { hasV4, hasV6 };
+  }
+
+  function syncFamilySelector(forceDefaultPrefix = false) {
+    const { hasV4, hasV6 } = detectAddressFamilies(textarea.value);
+    if (hasV4 && hasV6) {
+      familySelect.disabled = false;
+    } else if (hasV6) {
+      familySelect.value = '6';
+      familySelect.disabled = true;
+    } else {
+      familySelect.value = '4';
+      familySelect.disabled = true;
+    }
+    if (forceDefaultPrefix || !userEditedPrefix) {
+      const activeFamily = Number(familySelect.value) === 6 ? 6 : 4;
+      prefixInput.value = inferPrefixFromText(textarea.value, activeFamily);
+    }
   }
 
   function parseForwardForReverse(inputText) {
@@ -690,7 +718,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       textarea.value = savedForwardZone;
       inReverseView = false;
       savedForwardZone = null;
-      syncSuggestedPrefix();
+      syncFamilySelector(false);
       status.textContent = appendIssuesToStatus('Restored original forward zone.', textarea.value);
       return;
     }
@@ -720,15 +748,11 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       return;
     }
 
-    const rawPrefixNum = parsePrefixVal(prefixInput.value, 128);
-    let chosenFamily = null;
-    if (hasV4 && !hasV6) {
-      chosenFamily = 4;
-    } else if (!hasV4 && hasV6) {
+    let chosenFamily = 4;
+    if (hasV4 && hasV6) {
+      chosenFamily = Number(familySelect.value) === 6 ? 6 : 4;
+    } else if (hasV6) {
       chosenFamily = 6;
-    } else {
-      // Dual-stack zone: pick IPv6 if prefix > 32, otherwise IPv4
-      chosenFamily = (rawPrefixNum !== null && rawPrefixNum > 32) ? 6 : 4;
     }
 
     if (chosenFamily === 6) {
@@ -765,8 +789,8 @@ alias-bar             3600      IN  CNAME         bar</textarea>
       inReverseView = true;
       textarea.value = out6.join('\\n');
       exampleCleared = true;
-      const note6 = hasV4 ? ' (IPv4 A records ignored for IPv6 reverse zone)' : '';
-      status.textContent = 'Generated IPv6 reverse zone ' + reverseOrigin6 + ' (' + sorted6.length + ' PTR record(s))' + note6 + '. Click REVERSE ZONE again to return to forward zone.';
+      const note6 = hasV4 ? ' (IPv4 A records excluded)' : '';
+      status.textContent = 'Generated IPv6 reverse zone ' + reverseOrigin6 + ' (' + sorted6.length + ' PTR)' + note6 + '. Click REVERSE ZONE again to return.';
       return;
     }
 
@@ -806,7 +830,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     textarea.value = out.join('\\n');
     exampleCleared = true;
 
-    const note4 = hasV6 ? '\\nNote: IPv6 AAAA records were not included in this IPv4 reverse zone.' : '';
+    const note4 = hasV6 ? ' (IPv6 AAAA records excluded)' : '';
 
     if (spec.rfc2317) {
       const nsDel = parsed.nsList.map(ns => {
@@ -814,11 +838,11 @@ alias-bar             3600      IN  CNAME         bar</textarea>
         const nsTtl = ns.ttl || parsed.defaultTtl || 3600;
         return spec.childLabel.padEnd(22, ' ') + nsTtl + '     IN  NS            ' + nsTarget;
       });
-      let msg = 'Generated RFC 2317 zone ' + spec.reverseOrigin + '. Parent zone ' + spec.parentZone + ' delegation required:\\n' + nsDel.join('\\n');
-      if (cnames.length) msg += '\\nCNAME records for ' + spec.parentZone + ':\\n' + cnames.join('\\n');
-      status.textContent = msg + note4;
+      let msg = 'Generated RFC 2317 zone ' + spec.reverseOrigin + note4 + '. Parent ' + spec.parentZone + ' NS: ' + nsDel.join(' ; ');
+      if (cnames.length) msg += ' | CNAMEs: ' + cnames.join(' ; ');
+      status.textContent = msg;
     } else {
-      status.textContent = 'Generated reverse zone ' + spec.reverseOrigin + ' (' + sorted.length + ' PTR record(s)). Click REVERSE ZONE again to return to forward zone.' + note4;
+      status.textContent = 'Generated reverse zone ' + spec.reverseOrigin + ' (' + sorted.length + ' PTR)' + note4 + '. Click REVERSE ZONE again to return.';
     }
   }
 
@@ -827,9 +851,10 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     try {
       const contents = await file.text();
       clearSavedForward();
+      userEditedPrefix = false;
       textarea.value = contents;
       exampleCleared = true;
-      syncSuggestedPrefix();
+      syncFamilySelector(true);
       status.textContent = appendIssuesToStatus('Loaded ' + file.name + '.', contents);
     } catch (error) {
       status.textContent = 'Cannot read this file.';
@@ -839,9 +864,10 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   function loadDemoZone(event) {
     if (event) event.preventDefault();
     clearSavedForward();
+    userEditedPrefix = false;
     textarea.value = DEMO_ZONE;
     exampleCleared = true;
-    syncSuggestedPrefix();
+    syncFamilySelector(true);
     status.textContent = appendIssuesToStatus('Loaded demo zone data.', DEMO_ZONE);
   }
 
@@ -912,13 +938,25 @@ alias-bar             3600      IN  CNAME         bar</textarea>
     if (inReverseView) {
       clearSavedForward();
     }
+    syncFamilySelector(false);
+  });
+
+  prefixInput.addEventListener('input', () => {
+    userEditedPrefix = true;
+  });
+
+  familySelect.addEventListener('change', () => {
+    if (!userEditedPrefix) {
+      const activeFamily = Number(familySelect.value) === 6 ? 6 : 4;
+      prefixInput.value = inferPrefixFromText(textarea.value, activeFamily);
+    }
   });
 
   if (tryDemoLink) {
     tryDemoLink.addEventListener('click', loadDemoZone);
   }
   textarea.addEventListener('change', () => {
-    syncSuggestedPrefix();
+    syncFamilySelector(false);
     status.textContent = appendIssuesToStatus('Zone updated.', textarea.value);
   });
   reverseZoneButton.addEventListener('click', runReverseZone);
