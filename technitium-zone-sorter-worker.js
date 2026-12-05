@@ -1,4 +1,4 @@
-// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.9.1
+// © Copyleft Stéphane Tsacas - yichnal.fr - 2026 - v1.9.2
 export default {
   async fetch(request) {
     if (request.method !== "GET") {
@@ -87,7 +87,7 @@ alias-bar             3600      IN  CNAME         bar</textarea>
   <p class="drop-hint">You can also drag and drop a .zone file directly onto the text area, or <a id="try-demo" href="#demo">try demo data</a>.</p>
   <p class="help" id="help">Choosing either sort button sorts the contents immediately. The sort runs locally in your browser; the zone file is not sent to any server. Use SAVE to download the current contents as a .zone file named after the zone in $ORIGIN. REVERSE ZONE generates a reverse DNS zone from IPv4 A records using PREFIX.</p>
   <div id="status" role="status" aria-live="polite"></div>
-  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.9.1</footer>
+  <footer class="footer">© Copyleft Stéphane Tsacas - <a href="https://www.yichnal.fr" target="_blank" rel="noopener noreferrer">yichnal.fr</a> - <a href="https://github.com/yichnal/technitium-zone-sorter" target="_blank" rel="noopener noreferrer">GitHub</a> - 2026 - v1.9.2</footer>
 </main>
 <script>
 (() => {
@@ -322,6 +322,15 @@ alias-bar             3600      IN  CNAME         bar</textarea>
         const result = compareAddressRecords(firstA, firstB);
         return result || compareText(a, b);
       });
+    }
+
+    if (mode === 'name') {
+      const allRecords = [
+        ...addressRecords,
+        ...cnameRecords,
+        ...ptrRecords
+      ].sort((a, b) => compareText(a.owner, b.owner) || compareText(a.line, b.line));
+      return [...header, ...allRecords.map(record => record.line)].join('\\n');
     }
 
     const sortedHosts = [];
